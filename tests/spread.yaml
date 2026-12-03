@@ -9,6 +9,16 @@ backends:
           username: ubuntu
           vm: true
 
+prepare: |
+  if ! sudo modprobe zfs; then
+    sudo apt-get update
+    sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+    sudo modprobe zfs
+  fi
+  sudo snap restart lxd
+  lxd waitready --timeout=180
+  sudo snap restart workshop
+
 suites:
   main/:
     summary: Test the ros2-minimal SDK inside workshops
